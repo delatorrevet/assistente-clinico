@@ -78,6 +78,7 @@ def fmt(txt):
 ICO_TEL = '<svg viewBox="0 0 24 24"><path fill="#6728BF" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
 ICO_MAIL = '<svg viewBox="0 0 24 24"><path fill="#6728BF" d="M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4.2 7v1.9L12 14l7.8-5.1V7z"/></svg>'
 ICO_PIN = '<svg viewBox="0 0 24 24"><path fill="#6728BF" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
+ICO_WEB = '<svg viewBox="0 0 24 24"><g fill="none" stroke="#6728BF" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></g></svg>'
 
 ICO_DOC = '<svg viewBox="0 0 24 24"><g fill="none" stroke="#6728BF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h4"/></g></svg>'
 ICO_REG = '<svg viewBox="0 0 24 24"><g fill="none" stroke="#6728BF" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="M8.5 13l-1.5 8 5-2.5 5 2.5-1.5-8"/></g></svg>'
@@ -87,13 +88,13 @@ CAB = r"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link re
 <div class="cab at">
   <img class="logo" src="logo-vertical.png">
   <div class="div"></div>
-  <div class="contato">{{ ico_tel }}{{ e.telefone }}<br>{{ ico_mail }}{{ e.email }}<br>{{ ico_pin }}São Paulo/SP</div>
+  <div class="contato">{{ ico_tel }}{{ e.telefone }}<br>{{ ico_mail }}{{ e.email }}<br>{{ ico_pin }}São Paulo/SP<br>{{ ico_web }}{{ e.site }}</div>
   <div class="doc">{{ ico_doc }}<div class="t">{{ titulo|safe }}</div></div>
 </div>
 {% else %}
 <div class="cab">
   <img class="logo" src="logo-horizontal.png">
-  <div class="contato">{{ e.telefone }} {{ ico_tel }}<br>{{ e.email }} {{ ico_mail }}<br>São Paulo/SP {{ ico_pin }}<br><span class="reg">CRMV {{ e.crmv }} · MAPA {{ e.mapa }}</span></div>
+  <div class="contato">{{ e.telefone }} {{ ico_tel }}<br>{{ e.email }} {{ ico_mail }}<br>São Paulo/SP {{ ico_pin }}<br>{{ e.site }} {{ ico_web }}<br><span class="reg">CRMV {{ e.crmv }} · MAPA {{ e.mapa }}</span></div>
 </div>
 {% endif %}
 <div class="cab-linha"></div>
@@ -158,7 +159,7 @@ EXAMES = r"""
 </div></div>{% endfor %}
 {% if ex.motivo %}<h2>Suspeitas / motivo</h2><ul class="limpa">{% for i in ex.motivo %}<li>{{ f(i) }}</li>{% endfor %}</ul>{% endif %}
 {% if ex.observacoes %}<h2>Observações</h2><ul class="limpa">{% for i in ex.observacoes %}<li>{{ f(i) }}</li>{% endfor %}</ul>{% endif %}
-{% set c = e.contatos.provet %}<div class="contatos" style="margin-top:12pt"><div class="c"><img class="lg" src="{{ c.logo }}"><div class="t">{{ c.titulo }}</div>{{ f(c.texto) }}</div></div>
+<div class="contatos" style="margin-top:12pt">{% for k in (ex.contatos or ["provet"]) %}{% set c = e.contatos[k] %}<div class="c">{% if c.logo %}<img class="lg" style="height:{{ c.altura or '14pt' }}" src="{{ c.logo }}">{% endif %}<div class="t">{{ c.titulo }}</div>{{ f(c.texto) }}</div>{% endfor %}</div>
 {% if False %}<ul class="limpa">{% for i in ex.observacoes %}<li>{{ f(i) }}</li>{% endfor %}</ul>{% endif %}
 """
 
@@ -301,7 +302,7 @@ def main():
     e = json.loads((AQUI / "emitente.json").read_text(encoding="utf-8"))
     catalogo = json.loads((AQUI / "catalogo" / "produtos.json").read_text(encoding="utf-8"))
     env = Environment(loader=BaseLoader(), autoescape=False)
-    ctx = dict(ico_doc=ICO_DOC, ico_reg=ICO_REG, ico_tel=ICO_TEL, ico_mail=ICO_MAIL, ico_pin=ICO_PIN, e=e, a=a, p=a["paciente"], r=a["responsavel"], data=data_extenso(a["data"]), f=fmt, icone=ICONE)
+    ctx = dict(ico_doc=ICO_DOC, ico_reg=ICO_REG, ico_tel=ICO_TEL, ico_mail=ICO_MAIL, ico_pin=ICO_PIN, ico_web=ICO_WEB, e=e, a=a, p=a["paciente"], r=a["responsavel"], data=data_extenso(a["data"]), f=fmt, icone=ICONE)
     conferencia = []
     docs = []
     if "receita" in a:
