@@ -15,12 +15,19 @@
     },
     "provet": {
       "titulo": "Coleta de exames em casa",
-      "texto": "Provet Medicina Veterinária Diagnóstica\n**+55 11 4210-7200**",
+      "texto": "Provet Medicina Veterinária Diagnóstica\n**+55 11 4210-7200**\nhttps://provet.com.br/",
       "logo": "provet.png"
     },
     "manipulacao": {
       "titulo": "Manipulados",
       "texto": "Farmácia de manipulação da Petlove\n**+55 12 3346-0333**"
+    },
+    "vettogo": {
+      "titulo": "Exames de imagem e cardiologia",
+      "texto": "Vet to Go\n**+55 11 99553-2399**\nvettogo.com.br",
+      "logo": "vettogo.png",
+      "altura": "19pt"
     }
-  }
+  },
+  "site": "erikdellatorre.com.br"
 }
